@@ -57,8 +57,8 @@ Vegetables are low in calories but high in fiber, which makes them perfect for m
 
 Eating a diet rich in vegetables can improve your overall well-being. The antioxidants found in vegetables can reduce inflammation and lower the risk of chronic diseases such as heart disease, diabetes, and certain cancers. Additionally, the vitamins and minerals in vegetables help keep your skin healthy, boost your immune system, and improve digestion.
 
-::: warning
+::warning
 Only make dietary changes if you are serious about improving your health.
-:::
+::
 
 Incorporating more vegetables into your diet is a simple yet powerful way to enhance your health and well-being. They provide essential nutrients, help maintain a healthy weight, and reduce the risk of chronic diseases. Start adding a variety of vegetables to your meals today, and enjoy the numerous benefits they offer.

@@ -23,7 +23,7 @@
                 rel="noopener noreferrer"
                 :href="item.url"
                 ><span class="sr-only"></span
-                ><img class="w-6 h-6" src="~assets/icon/external.svg"
+                ><img class="w-6 h-6" :src="externalIcon"
               /></a>
             </div>
             <div class="mx-1" v-if="item.githubUrl">
@@ -33,7 +33,7 @@
                 rel="noopener noreferrer"
                 :href="item.githubUrl"
                 ><span class="sr-only">github</span
-                ><img class="w-6 h-6" src="~assets/icon/github_new.svg"
+                ><img class="w-6 h-6" :src="githubIcon"
               /></a>
             </div>
             <div class="mx-1" v-if="item.extraUrl">
@@ -43,7 +43,7 @@
                 rel="noopener noreferrer"
                 :href="item.extraUrl"
                 ><span class="sr-only">github</span
-                ><img class="w-6 h-6" src="~assets/icon/github_new.svg"
+                ><img class="w-6 h-6" :src="githubIcon"
               /></a>
             </div>
           </div>
@@ -68,8 +68,14 @@
 </template>
 
 <script>
+import externalIcon from "~/assets/icon/external.svg";
+import githubIcon from "~/assets/icon/github_new.svg";
+
 export default {
   name: "ProjectCard",
+  setup() {
+    return { externalIcon, githubIcon };
+  },
   props: {
     item: {
       type: Object,

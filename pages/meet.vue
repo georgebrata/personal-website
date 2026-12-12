@@ -16,7 +16,6 @@
           <div class="container pt-4 pb-12">
             <!-- Calendly inline widget begin -->
             <div class="calendly-inline-widget" data-url="https://calendly.com/bratageorge/15min?hide_gdpr_banner=1" style="min-width:320px;height:910px;"></div>
-            <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
           </div>
         </div>
       </main>
@@ -24,45 +23,38 @@
   </template>
   
   <script>
-    // import projectsData from "../data/projects";
-    const fetchVisibleProjectItems = async () => {
-      const items = await fetch(process.env.apiUrl.concat('?path=projects')).then(res => res.json());
-      return items.filter(i => i.visible);
-    };
-
     export default {
       name: "Meet",
-      async asyncData() {
-        const items = await fetchVisibleProjectItems();
-        return { items };
-      },
-      data() {
-        return {
-          items: [],
-        };
-      },
-      head() {
-        return {
+      async setup() {
+        const apiUrl = useRuntimeConfig().public.apiUrl;
+        const projects = useAsyncData("meet-projects", async () => {
+          const payload = await fetch(`${apiUrl}?path=projects`).then((res) => res.json());
+          return Array.isArray(payload) ? payload.filter((item) => item.visible) : [];
+        }, { default: () => [] });
+
+        useHead({
           title: "Let's meet | George Brata",
-          meta: [{
-              charset: "utf-8"
-            },
+          meta: [
+            { charset: "utf-8" },
+            { name: "viewport", content: "width=device-width, initial-scale=1" },
             {
-              name: "viewport",
-              content: "width=device-width, initial-scale=1"
-            },
-            {
-              hid: "description",
+              key: "description",
               name: "description",
               content: "Schedule a meeting with George Brata | Web Developer",
             },
           ],
-          link: [{
-            rel: "icon",
-            type: "image/x-icon",
-            href: "/favicon.ico"
-          }],
-        };
+          link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+          script: [
+            {
+              src: "https://assets.calendly.com/assets/external/widget.js",
+              async: true,
+              tagPosition: "bodyClose",
+            },
+          ],
+        });
+
+        await projects;
+        return { items: projects.data };
       },
     };
   </script>

@@ -53,8 +53,8 @@ Sleep plays a vital role in physical health. It allows the body to repair and re
 
 Adequate sleep is also crucial for emotional stability and mental health. Lack of sleep can lead to mood swings, increased stress, and a higher risk of developing mental health disorders such as anxiety and depression. On the other hand, a good night's sleep can improve your mood, increase your resilience to stress, and enhance overall emotional well-being.
 
-::: warning
+::warning
 Only commit to improving your sleep if you are serious about enhancing your health.
-:::
+::
 
 Ensuring you get at least 7 hours of sleep each night is a fundamental aspect of maintaining your overall health. It supports cognitive function, promotes physical health, and enhances emotional well-being. Prioritize your sleep, and you will notice significant improvements in your quality of life. Start tonight by setting a regular sleep schedule and creating a restful environment to achieve the restorative sleep your body needs.

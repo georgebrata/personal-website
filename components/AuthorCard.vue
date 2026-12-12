@@ -58,8 +58,8 @@
 </template>
 
 <script>
-import Mail from "../assets/icon/mail.svg?inline";
-import Glob from "../assets/icon/glob.svg?inline";
+import Mail from "../assets/icon/mail.svg?component";
+import Glob from "../assets/icon/glob.svg?component";
 import siteMetaInfo from "@/data/sitemetainfo";
 export default {
   name: "AuthorCard",

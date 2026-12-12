@@ -11,7 +11,7 @@
           data-tooltip="Email"
         >
           <span class="sr-only">Email</span>
-          <img class="footer-social-icon w-8 h-8" src="~assets/icon/mail.svg" alt="" />
+          <img class="footer-social-icon w-8 h-8" :src="mailIcon" alt="" />
         </a>
 
         <a
@@ -25,18 +25,12 @@
           :data-tooltip="formatPlatformTitle(i.title)"
         >
           <span class="sr-only">{{ formatPlatformTitle(i.title) }}</span>
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'cursor'" src="~assets/icon/cursor.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'facebook'" src="~assets/icon/facebook.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'instagram'" src="~assets/icon/instagram.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'linkedin'" src="~assets/icon/linkeding.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'twitter'" src="~assets/icon/twitter.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'youtube'" src="~assets/icon/youtube.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'github'" src="~assets/icon/github_new.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && ['ko-fi', 'kofi'].includes(i.title.toLowerCase())" src="~assets/icon/kofi.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && ['buymeacoffee', 'buy-me-a-coffee', 'buy me a coffee'].includes(i.title.toLowerCase())" src="~assets/icon/buymeacoffee.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'codepen'" src="~assets/icon/codepen.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'bitbucket'" src="~assets/icon/bitbucket.svg" />
-          <img class="footer-social-icon w-8 h-8" alt="" v-if="i.title && i.title.toLowerCase() === 'leetcode'" src="~assets/icon/leetcode.svg" />
+          <img
+            v-if="platformIcon(i.title)"
+            class="footer-social-icon w-8 h-8"
+            alt=""
+            :src="platformIcon(i.title)"
+          />
         </a>
       </div>
 
@@ -60,20 +54,55 @@
 </template>
 
 <script>
+import { ref } from "vue";
 import siteMetaInfo from "@/data/sitemetainfo";
+import { fetchCollection, useContentCollection } from "~/composables/useContentCollection";
+import mailIcon from "~/assets/icon/mail.svg";
+import cursorIcon from "~/assets/icon/cursor.svg";
+import facebookIcon from "~/assets/icon/facebook.svg";
+import instagramIcon from "~/assets/icon/instagram.svg";
+import linkedinIcon from "~/assets/icon/linkeding.svg";
+import twitterIcon from "~/assets/icon/twitter.svg";
+import youtubeIcon from "~/assets/icon/youtube.svg";
+import githubIcon from "~/assets/icon/github_new.svg";
+import kofiIcon from "~/assets/icon/kofi.svg";
+import buymeacoffeeIcon from "~/assets/icon/buymeacoffee.svg";
+import codepenIcon from "~/assets/icon/codepen.svg";
+import bitbucketIcon from "~/assets/icon/bitbucket.svg";
+import leetcodeIcon from "~/assets/icon/leetcode.svg";
 
-/** Fetches social link items from the API. @returns {Promise<Array>} Resolves with an array of social link items. */
-const fetchSocialItems = () => fetch(process.env.apiUrl.concat("?path=socials")).then(res => res.json());
+const platformIcons = {
+  bitbucket: bitbucketIcon,
+  "buy me a coffee": buymeacoffeeIcon,
+  "buy-me-a-coffee": buymeacoffeeIcon,
+  buymeacoffee: buymeacoffeeIcon,
+  codepen: codepenIcon,
+  cursor: cursorIcon,
+  facebook: facebookIcon,
+  github: githubIcon,
+  instagram: instagramIcon,
+  "ko-fi": kofiIcon,
+  kofi: kofiIcon,
+  leetcode: leetcodeIcon,
+  linkedin: linkedinIcon,
+  twitter: twitterIcon,
+  youtube: youtubeIcon,
+};
 
 /** Keeps only the social links flagged as visible. @param {Array} items - Social link items. @returns {Array} The visible items. */
-const selectVisibleItems = (items) => items.filter(i => i.visible);
+const selectVisibleItems = (items) => (Array.isArray(items) ? items.filter((item) => item.visible) : []);
 
 export default {
   name: "TheFooter",
-  data() {
+  async setup() {
+    const apiUrl = useRuntimeConfig().public.apiUrl;
+    const { data } = await useContentCollection("socials");
+
     return {
       siteMetadata: siteMetaInfo,
-      items: selectVisibleItems(this.$store.state.socials),
+      apiUrl,
+      mailIcon,
+      items: ref(selectVisibleItems(data.value)),
     };
   },
   computed: {
@@ -88,7 +117,18 @@ export default {
   },
   methods: {
     async loadItems() {
-      this.items = selectVisibleItems(await fetchSocialItems());
+      this.items = selectVisibleItems(await fetchCollection("socials", this.apiUrl));
+    },
+    /**
+     * Returns the icon URL for a social platform title.
+     * @param {string} title
+     * @returns {string}
+     */
+    platformIcon(title) {
+      if (!title) {
+        return "";
+      }
+      return platformIcons[title.toLowerCase()] || "";
     },
     /**
      * Sanitizes a given URL string to ensure it uses safe protocols or is a local path.

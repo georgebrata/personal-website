@@ -5,7 +5,7 @@
 @font-face {
   font-family: "Overpass";
   src: local("Overpass"),
-   url(~assets/fonts/Overpass-Regular.ttf) format("truetype");
+   url("../fonts/Overpass-Regular.ttf") format("truetype");
 }
 
 html {

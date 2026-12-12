@@ -11,7 +11,7 @@
                     <div class="shadow"></div>
                     <div class="label">
                         <div class="icon">
-                            <img class="w-4 h-4 my-1" src="~assets/hobbies/jogging.png" title="Docker logo" alt="Docker logo"/>
+                            <img class="w-4 h-4 my-1" :src="joggingIcon" title="Docker logo" alt="Docker logo"/>
                         </div>
                         <div class="info">
                             <div class="main">Jogging</div>
@@ -23,7 +23,7 @@
                     <div class="shadow"></div>
                     <div class="label">
                         <div class="icon">
-                            <img class="w-4 h-4 my-1" src="~assets/hobbies/cycling.png" title="Docker logo" alt="Docker logo"/>
+                            <img class="w-4 h-4 my-1" :src="cyclingIcon" title="Docker logo" alt="Docker logo"/>
                         </div>
                         <div class="info">
                             <div class="main">Cycling</div>
@@ -35,7 +35,7 @@
                     <div class="shadow"></div>
                     <div class="label">
                         <div class="icon">
-                            <img class="w-4 h-4 my-1" src="~assets/hobbies/archery.png" title="Docker logo" alt="Docker logo"/>
+                            <img class="w-4 h-4 my-1" :src="archeryIcon" title="Docker logo" alt="Docker logo"/>
                         </div>
                         <div class="info">
                             <div class="main">Archery</div>
@@ -47,7 +47,7 @@
                     <div class="shadow"></div>
                     <div class="label">
                         <div class="icon">
-                            <img class="w-4 h-4 my-1" src="~assets/hobbies/karate.png" title="Docker logo" alt="Docker logo"/>
+                            <img class="w-4 h-4 my-1" :src="karateIcon" title="Docker logo" alt="Docker logo"/>
                         </div>
                         <div class="info">
                             <div class="main">Kyokushin</div>
@@ -59,7 +59,7 @@
                     <div class="shadow"></div>
                     <div class="label">
                         <div class="icon">
-                            <img class="w-4 h-4 my-1" src="~assets/hobbies/drone.png" title="Docker logo" alt="Docker logo"/>
+                            <img class="w-4 h-4 my-1" :src="droneIcon" title="Docker logo" alt="Docker logo"/>
                         </div>
                         <div class="info">
                             <div class="main">Drones</div>
@@ -85,41 +85,49 @@
 </template>
 
 <script>
-    // import projectsData from "../data/projects";
-    const fetchHobbyItems = () => fetch(process.env.apiUrl.concat('?path=hobbies')).then(res => res.json());
+    import joggingIcon from "~/assets/hobbies/jogging.png";
+    import cyclingIcon from "~/assets/hobbies/cycling.png";
+    import archeryIcon from "~/assets/hobbies/archery.png";
+    import karateIcon from "~/assets/hobbies/karate.png";
+    import droneIcon from "~/assets/hobbies/drone.png";
 
     export default {
         name: "Hobbies",
-        async asyncData() {
-            const items = await fetchHobbyItems();
-            return { items };
-        },
-        data() {
-            return {
-                activeIndex: Math.floor(Math.random() * 10) % 5,
-            };
-        },
-        head() {
-            return {
+        async setup() {
+            const apiUrl = useRuntimeConfig().public.apiUrl;
+            const activeIndex = useState(
+                "hobbies-active-index",
+                () => Math.floor(Math.random() * 10) % 5,
+            );
+            const hobbies = useAsyncData("hobbies", async () => {
+                const payload = await fetch(`${apiUrl}?path=hobbies`).then((res) => res.json());
+                return Array.isArray(payload) ? payload : [];
+            }, { default: () => [] });
+
+            useHead({
                 title: "George Brata | Hobbies",
-                meta: [{
-                        charset: "utf-8"
-                    },
+                meta: [
+                    { charset: "utf-8" },
+                    { name: "viewport", content: "width=device-width, initial-scale=1" },
                     {
-                        name: "viewport",
-                        content: "width=device-width, initial-scale=1"
-                    },
-                    {
-                        hid: "description",
+                        key: "description",
                         name: "description",
                         content: "What keeps me busy in my spare time?",
                     },
                 ],
-                link: [{
-                    rel: "icon",
-                    type: "image/x-icon",
-                    href: "/favicon.ico"
-                }],
+                link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+            });
+
+            await hobbies;
+
+            return {
+                items: hobbies.data,
+                activeIndex,
+                joggingIcon,
+                cyclingIcon,
+                archeryIcon,
+                karateIcon,
+                droneIcon,
             };
         },
     };
