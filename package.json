@@ -11,12 +11,12 @@
     "generate": "nuxt generate"
   },
   "dependencies": {
-    "@nuxt/content": "^2.13.4",
+    "@nuxt/content": "^3.17.0",
     "@tailwindcss/typography": "^0.5.2",
     "clipboard": "^2.0.10",
     "core-js": "^3.19.3",
     "devicon": "^2.15.1",
-    "nuxt": "^3.21.11",
+    "nuxt": "^4.7.1",
     "prism-themes": "^1.9.0",
     "prismjs": "^1.30.0",
     "vue": "^3.5.40"
