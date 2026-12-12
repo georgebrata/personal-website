@@ -17,24 +17,21 @@
 import siteMetaInfo from "@/data/sitemetainfo";
 export default {
   name: "Index",
-  data() {
-    return {
-      siteMetaInfo,
-    };
-  },
-  head() {
-    return {
+  setup() {
+    useHead({
       title: siteMetaInfo.title,
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         {
-          hid: "description",
+          key: "description",
           name: "description",
           content: siteMetaInfo.description,
         },
       ],
-    };
+    });
+
+    return { siteMetaInfo };
   },
 };
 </script>

@@ -51,8 +51,8 @@ Coding teaches you how to approach and solve complex problems. Whether you're de
 
 In today's digital age, having the ability to code puts the digital world at your fingertips. Whether you're automating repetitive tasks, building your own website, or creating a new software application, coding skills give you the power to turn your ideas into reality. It opens up numerous opportunities in various fields, from tech and business to healthcare and education.
 
-::: warning
+::warning
 Only start coding if you are serious about changing your life.
-:::
+::
 
 Embarking on the journey to learn coding can be challenging but incredibly rewarding. It not only equips you with valuable skills but also transforms the way you think and approach problems. So, take the first step today and start learning how to code. Your future self will thank you.

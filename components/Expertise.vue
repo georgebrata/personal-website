@@ -184,47 +184,47 @@
 </template>
 
 <script>
-  import Javascript from "../assets/devicon/javascript.svg?inline";
-  import HtmlIcon from "../assets/devicon/html.svg?inline";
-  import Css from "../assets/devicon/css.svg?inline";
-  import Vuejs from "../assets/devicon/vuejs.svg?inline";
-  import TailwindCss from "../assets/devicon/tailwindcss.svg?inline";
-  import Nuxt from "../assets/devicon/nuxt.svg?inline";
-  import Bootstrap from "../assets/devicon/bootstrap.svg?inline";
-  import Laravel from "../assets/devicon/laravel.svg?inline";
-  import Node from "../assets/devicon/node.svg?inline";
-  import Invision from "../assets/devicon/invision.svg?inline";
-  import React from "../assets/devicon/react.svg?inline";
-  import Redux from "../assets/devicon/redux.svg?inline";
-  import Nextjs from "../assets/devicon/nextjs.svg?inline";
-  import Nx from "../assets/devicon/nx.svg?inline";
-  import Socketio from "../assets/devicon/socketio.svg?inline";
-  import Storybook from "../assets/devicon/storybook.svg?inline";
-  import Tanstack from "../assets/devicon/tanstack.svg?inline";
-  import Php from "../assets/devicon/php.svg?inline";
-  import Vercel from "../assets/devicon/vercel.svg?inline";
-  import Firebase from "../assets/devicon/firebase.svg?inline";
-  import Supabase from "../assets/devicon/supabase.svg?inline";
-  import Pocketbase from "../assets/devicon/pocketbase.svg?inline";
-  import Jira from "../assets/devicon/jira.svg?inline";
-  import Typescript from "../assets/devicon/typescript.svg?inline";
-  import Ionic from "../assets/devicon/ionic.svg?inline";
-  import Python from "../assets/devicon/python.svg?inline";
-  import Flask from "../assets/devicon/flask.svg?inline";
-  import Express from "../assets/devicon/express.svg?inline";
-  import Sequalize from "../assets/devicon/sequalize.svg?inline";
-  import Docker from "../assets/devicon/docker.svg?inline";
-  import Figma from "../assets/devicon/figma.svg?inline";
-  import Canva from "../assets/devicon/canva.svg?inline";
-  import Wordpress from "../assets/devicon/wordpress.svg?inline";
-  import Woocommerce from "../assets/devicon/woocommerce.svg?inline";
-  import Glide from "../assets/devicon/glide.svg?inline";
-  import Manychat from "../assets/devicon/manychat.svg?inline";
-  import Analytics from "../assets/devicon/google-analytics.svg?inline";
-  import Stripe from "../assets/devicon/stripe.svg?inline";
+  import Javascript from "../assets/devicon/javascript.svg?component";
+  import HtmlIcon from "../assets/devicon/html.svg?component";
+  import Css from "../assets/devicon/css.svg?component";
+  import Vuejs from "../assets/devicon/vuejs.svg?component";
+  import TailwindCss from "../assets/devicon/tailwindcss.svg?component";
+  import Nuxt from "../assets/devicon/nuxt.svg?component";
+  import Bootstrap from "../assets/devicon/bootstrap.svg?component";
+  import Laravel from "../assets/devicon/laravel.svg?component";
+  import Node from "../assets/devicon/node.svg?component";
+  import Invision from "../assets/devicon/invision.svg?component";
+  import React from "../assets/devicon/react.svg?component";
+  import Redux from "../assets/devicon/redux.svg?component";
+  import Nextjs from "../assets/devicon/nextjs.svg?component";
+  import Nx from "../assets/devicon/nx.svg?component";
+  import Socketio from "../assets/devicon/socketio.svg?component";
+  import Storybook from "../assets/devicon/storybook.svg?component";
+  import Tanstack from "../assets/devicon/tanstack.svg?component";
+  import Php from "../assets/devicon/php.svg?component";
+  import Vercel from "../assets/devicon/vercel.svg?component";
+  import Firebase from "../assets/devicon/firebase.svg?component";
+  import Supabase from "../assets/devicon/supabase.svg?component";
+  import Pocketbase from "../assets/devicon/pocketbase.svg?component";
+  import Jira from "../assets/devicon/jira.svg?component";
+  import Typescript from "../assets/devicon/typescript.svg?component";
+  import Ionic from "../assets/devicon/ionic.svg?component";
+  import Python from "../assets/devicon/python.svg?component";
+  import Flask from "../assets/devicon/flask.svg?component";
+  import Express from "../assets/devicon/express.svg?component";
+  import Sequalize from "../assets/devicon/sequalize.svg?component";
+  import Docker from "../assets/devicon/docker.svg?component";
+  import Figma from "../assets/devicon/figma.svg?component";
+  import Canva from "../assets/devicon/canva.svg?component";
+  import Wordpress from "../assets/devicon/wordpress.svg?component";
+  import Woocommerce from "../assets/devicon/woocommerce.svg?component";
+  import Glide from "../assets/devicon/glide.svg?component";
+  import Manychat from "../assets/devicon/manychat.svg?component";
+  import Analytics from "../assets/devicon/google-analytics.svg?component";
+  import Stripe from "../assets/devicon/stripe.svg?component";
 
-  /** Fetches expertise items from the API. @returns {Promise<Array>} Resolves with an array of expertise items. */
-  const fetchExpertiseItems = () => fetch(`${process.env.apiUrl}?path=expertise`).then(res => res.json());
+  import { ref } from "vue";
+  import { fetchCollection, useContentCollection } from "~/composables/useContentCollection";
 
   export default {
     name: "Expertise",
@@ -268,9 +268,13 @@
       Analytics,
       Stripe
     },
-    data() {
+    async setup() {
+      const apiUrl = useRuntimeConfig().public.apiUrl;
+      const { data } = await useContentCollection("expertise");
+
       return {
-        items: this.$store.state.expertise,
+        apiUrl,
+        items: ref(Array.isArray(data.value) ? data.value : []),
       };
     },
     mounted() {
@@ -280,7 +284,7 @@
     },
     methods: {
       async loadItems() {
-        this.items = await fetchExpertiseItems();
+        this.items = await fetchCollection("expertise", this.apiUrl);
       },
       /**
        * Retrieves a skill item from the items list if it matches the name and is marked as visible.

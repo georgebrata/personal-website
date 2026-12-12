@@ -24,45 +24,31 @@
 </template>
 
 <script>
-  // import projectsData from "../data/projects";
-  const fetchVisibleProjectItems = async () => {
-    const items = await fetch(process.env.apiUrl.concat('?path=projects')).then(res => res.json());
-    return items.filter(i => i.visible);
-  };
-
   export default {
     name: "Portfolio",
-    async asyncData() {
-      const items = await fetchVisibleProjectItems();
-      return { items };
-    },
-    data() {
-      return {
-        items: [],
-      };
-    },
-    head() {
-      return {
+    async setup() {
+      const apiUrl = useRuntimeConfig().public.apiUrl;
+      const projects = useAsyncData("portfolio-projects", async () => {
+        const payload = await fetch(`${apiUrl}?path=projects`).then((res) => res.json());
+        return Array.isArray(payload) ? payload.filter((item) => item.visible) : [];
+      }, { default: () => [] });
+
+      useHead({
         title: "Portfolio | George Brata",
-        meta: [{
-            charset: "utf-8"
-          },
+        meta: [
+          { charset: "utf-8" },
+          { name: "viewport", content: "width=device-width, initial-scale=1" },
           {
-            name: "viewport",
-            content: "width=device-width, initial-scale=1"
-          },
-          {
-            hid: "description",
+            key: "description",
             name: "description",
             content: "George Brata's Portfolio as a Web Developer",
           },
         ],
-        link: [{
-          rel: "icon",
-          type: "image/x-icon",
-          href: "/favicon.ico"
-        }],
-      };
+        link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+      });
+
+      await projects;
+      return { items: projects.data };
     },
   };
 </script>

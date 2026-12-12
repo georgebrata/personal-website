@@ -15,14 +15,18 @@
   </div>
 </template>
 <script>
-/** Fetches author intro items from the API. @returns {Promise<Array>} Resolves with an array of intro items. */
-const fetchIntroItems = () => fetch(process.env.apiUrl.concat('?path=intro')).then(res => res.json());
+import { ref } from "vue";
+import { fetchCollection, useContentCollection } from "~/composables/useContentCollection";
 
 export default {
   name: "AuthorIntro",
-  data() {
+  async setup() {
+    const apiUrl = useRuntimeConfig().public.apiUrl;
+    const { data } = await useContentCollection("intro");
+
     return {
-      items: this.$store.state.intro,
+      apiUrl,
+      items: ref(Array.isArray(data.value) ? data.value : []),
     };
   },
   mounted() {
@@ -32,7 +36,7 @@ export default {
   },
   methods: {
     async loadItems() {
-      this.items = await fetchIntroItems();
+      this.items = await fetchCollection("intro", this.apiUrl);
     },
   },
 };

@@ -8,23 +8,8 @@
         >
           <img
             class="w-3 h-3 text-blue-600 dark:text-blue-400"
-            src="~assets/icon/academy.svg"
-            v-if="i.icon === 'academy'"
-          />
-          <img
-            class="w-3 h-3 text-blue-600 dark:text-blue-400"
-            src="~assets/icon/code-1.svg"
-            v-if="i.icon === 'code1'"
-          />
-          <img
-            class="w-3 h-3 text-blue-600 dark:text-blue-400"
-            src="~assets/icon/code-2.svg"
-            v-if="i.icon === 'code2'"
-          />
-          <img
-            class="w-3 h-3 text-blue-600 dark:text-blue-400"
-            src="~assets/icon/teach.svg"
-            v-if="i.icon === 'teach'"
+            :src="timelineIcons[i.icon]"
+            v-if="timelineIcons[i.icon]"
           />
         </span>
         <h3
@@ -50,14 +35,30 @@
 </template>
 
 <script>
-/** Fetches timeline/experience items from the API. @returns {Promise<Array>} Resolves with an array of timeline items. */
-const fetchTimelineItems = () => fetch(`${process.env.apiUrl}?path=experience`).then(res => res.json());
+import { ref } from "vue";
+import { fetchCollection, useContentCollection } from "~/composables/useContentCollection";
+import academyIcon from "~/assets/icon/academy.svg";
+import code1Icon from "~/assets/icon/code-1.svg";
+import code2Icon from "~/assets/icon/code-2.svg";
+import teachIcon from "~/assets/icon/teach.svg";
+
+const timelineIcons = {
+  academy: academyIcon,
+  code1: code1Icon,
+  code2: code2Icon,
+  teach: teachIcon,
+};
 
 export default {
   name: "TimeLine",
-  data() {
+  async setup() {
+    const apiUrl = useRuntimeConfig().public.apiUrl;
+    const { data } = await useContentCollection("experience");
+
     return {
-      items: this.$store.state.experience,
+      apiUrl,
+      timelineIcons,
+      items: ref(Array.isArray(data.value) ? data.value : []),
     };
   },
   mounted() {
@@ -67,7 +68,7 @@ export default {
   },
   methods: {
     async loadItems() {
-      this.items = await fetchTimelineItems();
+      this.items = await fetchCollection("experience", this.apiUrl);
     },
   },
 };

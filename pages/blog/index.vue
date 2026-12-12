@@ -13,41 +13,64 @@
 </template>
 
 <script>
+/**
+ * Uses the filename slug when the document does not already have one.
+ * @param {object} article
+ * @returns {object}
+ */
+const withSlug = (article) => {
+  const path = typeof article._path === "string" ? article._path : "";
+  const pathSlug = path.split("/").filter(Boolean).pop() || "";
+
+  return {
+    ...article,
+    slug: article.slug || pathSlug,
+  };
+};
+
 export default {
   name: "BlogIndex",
-  async asyncData({ $content }) {
-    const articles = await $content("articles")
-      .only([
-        "title",
-        "description",
-        "image",
-        "slug",
-        "tags",
-        "author",
-        "date",
-        "draft",
-        "readingTime"
-      ])
-      .sortBy("date", "asc")
-      .fetch();
-      
-      const visibleArticles = articles.filter((article) => !article.draft);
-      const latestArticle = visibleArticles.sort((a, b) => new Date(b.date) - new Date(a.date))[0];
-      visibleArticles.shift(); // remove the latest article from the list
+  async setup() {
+    const articles = useAsyncData("blog-articles", async () => {
+      const articles = await queryContent("articles").sort({ date: 1 }).find();
+      const visibleArticles = articles.map(withSlug).filter((article) => !article.draft);
+      visibleArticles.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const latestArticle = visibleArticles[0];
+      visibleArticles.shift();
 
-    const categories = [
-      { name: 'VueJS' }, { name: 'Nuxt' }, { name: 'Gridsome' }, { name: 'VuePress' },
-    ]
-    // implement peeking
-    // https://vue-horizontal.fuxing.dev/others/autoplay#peeking
+      return {
+        visibleArticles,
+        latestArticle,
+        categories: [
+          { name: "VueJS" },
+          { name: "Nuxt" },
+          { name: "Gridsome" },
+          { name: "VuePress" },
+        ],
+      };
+    });
+
+    useHead({
+      title: "George Brata | Blogs",
+      meta: [
+        { charset: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        {
+          key: "description",
+          name: "description",
+          content: "Its Solaiman's Pen and Paper to write ",
+        },
+      ],
+      link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
+    });
+
+    await articles;
 
     return {
-      visibleArticles,
-      latestArticle,
-      categories
+      visibleArticles: computed(() => articles.data.value?.visibleArticles || []),
+      latestArticle: computed(() => articles.data.value?.latestArticle),
+      categories: computed(() => articles.data.value?.categories || []),
     };
-
-
   },
   computed: {
     showArticlesCarousel() {
@@ -60,23 +83,8 @@ export default {
      * @param {number} i - The index of the category to scroll to.
      */
     scrollToCategory(i) {
-      this.$refs.categories.scrollToIndex(i)
+      this.$refs.categories.scrollToIndex(i);
     },
-  },
-  head() {
-    return {
-      title: "George Brata | Blogs",
-      meta: [
-        { charset: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
-        {
-          hid: "description",
-          name: "description",
-          content: "Its Solaiman's Pen and Paper to write ",
-        },
-      ],
-      link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
-    };
   },
 };
 </script>

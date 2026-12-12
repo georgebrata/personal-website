@@ -1,31 +1,29 @@
 <template>
-  
-  <div class="px-4 mx-auto sm:px-6 xl:max-w-5xl xl:px-0 mt-10">
+  <div v-if="article" class="px-4 mx-auto sm:px-6 xl:max-w-5xl xl:px-0 mt-10">
     <nav aria-label="breadcrumb">
       <section class="flex w-full flex-wrap items-center justify-between ">
-    <ol class="flex items-center rounded-md bg-blue-gray-50 bg-opacity-60">
-      <li class="flex cursor-pointer items-center font-sans text-sm font-normal leading-normal text-blue-gray-900 antialiased transition-colors duration-300">
-        <a class="opacity-60" href="#">
-          <NuxtLink to="." class="text-dark-200">
-            Blog
-            </NuxtLink> 
-        </a>
-        <span class="pointer-events-none mx-2 select-none font-sans text-sm font-normal leading-normal text-blue-gray-500 antialiased">
-          /
-        </span>
-      </li>
-      <li class="flex cursor-pointer items-center font-sans text-sm font-normal leading-normal text-blue-gray-900 antialiased transition-colors duration-300">
-        <a href="" class="text-dark-500">
-          {{ shorten(article.title) }}
-        </a>
-      </li>
-    </ol>
-    <p class="w-sm-full text-center font-bold my-5 text-indigo-500">
-      {{ formatDate(article.date) }}
-    </p>
-    </section>
-
-  </nav>
+        <ol class="flex items-center rounded-md bg-blue-gray-50 bg-opacity-60">
+          <li class="flex cursor-pointer items-center font-sans text-sm font-normal leading-normal text-blue-gray-900 antialiased transition-colors duration-300">
+            <a class="opacity-60" href="#">
+              <NuxtLink to="/blog" class="text-dark-200">
+                Blog
+              </NuxtLink>
+            </a>
+            <span class="pointer-events-none mx-2 select-none font-sans text-sm font-normal leading-normal text-blue-gray-500 antialiased">
+              /
+            </span>
+          </li>
+          <li class="flex cursor-pointer items-center font-sans text-sm font-normal leading-normal text-blue-gray-900 antialiased transition-colors duration-300">
+            <a href="" class="text-dark-500">
+              {{ shorten(article.title) }}
+            </a>
+          </li>
+        </ol>
+        <p class="w-sm-full text-center font-bold my-5 text-indigo-500">
+          {{ formatDate(article.date) }}
+        </p>
+      </section>
+    </nav>
     <h1 class="text-4xl mt-10 text-gray-700 font-extrabold mb-10 text-center">
       {{ article.title }}
     </h1>
@@ -58,24 +56,45 @@
       :src="article.image"
     />
 
-    <nuxt-content class="prose min-w-full mx-auto" :document="article" />
+    <ContentRenderer :value="article" class="nuxt-content prose min-w-full mx-auto" />
   </div>
 </template>
 <script>
-import Prism from "~/plugins/prism";
 import siteMetaInfo from "@/data/sitemetainfo";
+
 export default {
   name: "BlogSlug",
-  data() {
+  async setup() {
+    const route = useRoute();
+    const slug = String(route.params.slug || "");
+    const articleData = useAsyncData(`article-${slug}`, () =>
+      queryContent("articles", slug).findOne(),
+    );
+
+    useHead(() => ({
+      title: articleData.data.value?.title,
+      meta: [
+        {
+          key: "description",
+          name: "description",
+          content: articleData.data.value?.description || "",
+        },
+      ],
+    }));
+
+    await articleData;
+
+    if (!articleData.data.value) {
+      throw createError({
+        statusCode: 404,
+        statusMessage: "Article not found",
+        fatal: true,
+      });
+    }
+
     return {
-      title: 0,
+      article: articleData.data,
       siteMetadata: siteMetaInfo,
-    };
-  },
-  async asyncData({ $content, params }) {
-    const article = await $content("articles", params.slug).fetch();
-    return {
-      article,
     };
   },
   methods: {
@@ -95,36 +114,31 @@ export default {
      * @returns {string} The truncated text.
      */
     shorten(text, maxLen = 25) {
+      if (!text) {
+        return "";
+      }
       return text.length > maxLen ? `${text.slice(0, maxLen)}...` : text;
     },
-  },
-  mounted() {
-    Prism.highlightAll();
-  },
-  head() {
-    return {
-      title: this.article.title,
-      meta: [
-        {
-          hid: "description",
-          name: "description",
-          content: this.article.description,
-        },
-      ],
-    };
   },
 };
 </script>
 <style scoped>
-.nuxt-content h2 {
+.nuxt-content :deep(h2) {
   font-weight: bold;
   font-size: 28px;
 }
-.nuxt-content h3 {
+.nuxt-content :deep(h3) {
   font-weight: bold;
   font-size: 22px;
 }
-.nuxt-content p {
+.nuxt-content :deep(p) {
   margin-bottom: 20px;
+}
+.nuxt-content :deep(pre.shiki) {
+  background-color: #282a36;
+  color: #f8f8f2;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
 }
 </style>

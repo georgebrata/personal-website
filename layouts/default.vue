@@ -3,7 +3,7 @@
   <section class="w-full px-6 antialiased bg-white">
     <div class="mx-auto max-w-8xl">
       <TheHeader />
-      <Nuxt />
+      <slot />
       <TheFooter />
     </div>
   </section>
