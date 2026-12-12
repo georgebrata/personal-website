@@ -11,19 +11,19 @@
     "generate": "export NODE_OPTIONS=--openssl-legacy-provider && nuxt generate"
   },
   "dependencies": {
-    "@nuxt/content": "1.15.1",
+    "@nuxt/content": "2.0.0",
     "@tailwindcss/typography": "^0.5.2",
     "clipboard": "^2.0.10",
     "core-js": "^3.19.3",
     "devicon": "^2.15.1",
-    "nuxt": "2.15.8",
+    "nuxt": "3.0.0",
     "prism-themes": "^1.9.0",
     "prismjs": "^1.30.0",
-    "vue": "^2.6.14",
+    "vue": "^3.0.0",
     "vue-horizontal": "^0.8.13",
-    "vue-server-renderer": "^2.6.14",
+    "vue-server-renderer": "^2.7.0",
     "vue-template-compiler": "^2.6.14",
-    "webpack": "^4.46.0"
+    "webpack": "^5.0.0"
   },
   "devDependencies": {
     "@nuxt/image": "^0.6.2",
