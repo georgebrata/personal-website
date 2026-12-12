@@ -11,7 +11,7 @@
     "generate": "nuxt generate"
   },
   "dependencies": {
-    "@nuxt/content": "^2.13.4",
+    "@nuxt/content": "^3.17.0",
     "@tailwindcss/typography": "^0.5.2",
     "clipboard": "^2.0.10",
     "core-js": "^3.19.3",
